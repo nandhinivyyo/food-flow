@@ -1,42 +1,24 @@
-import React from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { Plus, Star } from 'lucide-react';
-
-const items = [
-  {
-    id: 1,
-    name: 'Spicy Peperoni',
-    desc: 'With fresh mozzarella and spicy salami',
-    price: '$12.99',
-    rating: 4.8,
-    image: 'https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&q=80&w=1000',
-  },
-  {
-    id: 2,
-    name: 'Cheeseburger Deluxe',
-    desc: 'Double patty with secret sauce',
-    price: '$10.50',
-    rating: 4.9,
-    image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=1000',
-  },
-  {
-    id: 3,
-    name: 'Rainbow Salad',
-    desc: 'Standard healthy vegan bowl',
-    price: '$9.99',
-    rating: 4.7,
-    image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&q=80&w=1000',
-  },
-  {
-    id: 4,
-    name: 'Salmon Poke',
-    desc: 'Fresh salmon with rice and veggies',
-    price: '$15.99',
-    rating: 4.9,
-    image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=1000',
-  },
-];
+import axios from 'axios';
+import { CartContext } from '../context/CartContext';
 
 const PopularItems = () => {
+  const [items, setItems] = useState([]);
+  const { addToCart } = useContext(CartContext);
+
+  useEffect(() => {
+    const fetchItems = async () => {
+      try {
+        const res = await axios.get('http://localhost:5000/api/food');
+        setItems(res.data);
+      } catch (error) {
+        console.error('Error fetching food items:', error);
+      }
+    };
+    fetchItems();
+  }, []);
+
   return (
     <section id="menu" className="py-20 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -47,7 +29,7 @@ const PopularItems = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {items.map((item) => (
-            <div key={item.id} className="bg-white p-4 rounded-3xl shadow-sm hover:shadow-2xl hover:shadow-primary/20 transition-all duration-300 group">
+            <div key={item._id} className="bg-white p-4 rounded-3xl shadow-sm hover:shadow-2xl hover:shadow-primary/20 transition-all duration-300 group">
               <div className="relative overflow-hidden rounded-2xl h-48 mb-4">
                 <img 
                   src={item.image} 
@@ -56,16 +38,20 @@ const PopularItems = () => {
                 />
                 <div className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center gap-1 text-sm font-bold text-gray-800">
                   <Star size={14} className="text-yellow-400 fill-yellow-400" />
-                  {item.rating}
+                  {/* Rating is assumed to be part of item or hardcoded for now if not in schema */}
+                  {item.rating || 4.5}
                 </div>
               </div>
               
               <h3 className="text-xl font-bold text-gray-900 mb-1">{item.name}</h3>
-              <p className="text-gray-500 text-sm mb-4 line-clamp-1">{item.desc}</p>
+              <p className="text-gray-500 text-sm mb-4 line-clamp-1">{item.description}</p>
               
               <div className="flex items-center justify-between">
-                <span className="text-2xl font-bold text-gray-900">{item.price}</span>
-                <button className="bg-gray-900 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-primary transition-colors">
+                <span className="text-2xl font-bold text-gray-900">${item.price}</span>
+                <button 
+                  onClick={() => addToCart(item)}
+                  className="bg-gray-900 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-primary transition-colors cursor-pointer"
+                >
                   <Plus size={20} />
                 </button>
               </div>
